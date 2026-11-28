@@ -127,8 +127,15 @@ def select_unassigned_variable(csp, assignment, domains):
     - csp.neighbors[x] contiene sus vecinos; csp.variables conserva el orden
       original para los desempates.
     """
-    # TODO: Add your code here
-    raise NotImplementedError
+    order = {x: i for i, x in enumerate(csp.variables)}
+
+    def key(variable):
+        remaining = sum(1 for value in domains[variable]
+                        if csp.consistent(variable, value, assignment))
+        degree = sum(1 for y in csp.neighbors[variable] if y not in assignment)
+        return (remaining, -degree, order[variable])
+
+    return min((x for x in csp.variables if x not in assignment), key=key)
     # FIN DEL BLOQUE DEL ESTUDIANTE
 
 
@@ -145,6 +152,14 @@ def order_domain_values(csp, variable, assignment, domains):
     - csp.compatible(variable, valor, vecino, valor_vecino) comprueba cada par
       sin modificar los dominios.
     """
-    # TODO: Add your code here
-    raise NotImplementedError
+    candidates = [value for value in domains[variable]
+                  if csp.consistent(variable, value, assignment)]
+    pending = [y for y in csp.neighbors[variable] if y not in assignment]
+
+    def ruled_out(value):
+        return sum(1 for y in pending for other in domains[y]
+                   if csp.consistent(y, other, assignment)
+                   and not csp.compatible(variable, value, y, other))
+
+    return sorted(candidates, key=ruled_out)
     # FIN DEL BLOQUE DEL ESTUDIANTE
