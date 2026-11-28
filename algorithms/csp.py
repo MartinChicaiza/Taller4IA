@@ -78,8 +78,16 @@ def revise(csp, x, y, domains):
       entre ese par de tareas, respetando la dirección de las precedencias.
     - Si elimina elementos mientras recorre una lista, itere sobre una copia.
     """
-    # TODO: Add your code here
-    raise NotImplementedError
+    def expand(assignment):
+            if len(assignment) == len(csp.variables):
+                return assignment
+            variable = choose(csp, assignment, domains)
+            for value in ordered(csp, variable, assignment, domains):
+                if consistent(variable, value, assignment):
+                    result = search({**assignment, variable: value})
+                    if result is not None:
+                        return result
+            return None
     # FIN DEL BLOQUE DEL ESTUDIANTE
 
 
