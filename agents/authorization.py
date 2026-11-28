@@ -14,6 +14,11 @@ def select_action(facts, task, slot):
     Tips:
     - atom('Bloqueada', task, slot) construye el hecho que puede buscar en facts.
     """
-    # TODO: Add your code here
-    raise NotImplementedError
+    tarea_bloqueada = atom('Bloqueada', task, slot)
+    tarea_autorizada = atom('Autorizada', task, slot)
+    if tarea_bloqueada in facts:
+        return 'suspender'
+    if tarea_autorizada in facts:
+        return 'autorizar'
+    return 'solicitar_verificacion'
     # FIN DEL BLOQUE DEL ESTUDIANTE
