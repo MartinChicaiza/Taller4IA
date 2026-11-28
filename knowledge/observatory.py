@@ -32,6 +32,51 @@ def build_rules():
       objetos Atom como premisas y un Atom como conclusión. La tupla representa
       la conjunción; las variables de la regla se interpretan universalmente.
     """
-    # TODO: Add your code here
-    raise NotImplementedError
+    regla_competencia = Rule(
+        'R1',
+        'Un tecnico es competente para una tarea si esta asignado a ella, '
+        'la tarea requiere una especialidad y el esta habilitado en esa especialidad.',
+        (atom('Asignado', '?t', '?p'),
+         atom('Requiere', '?t', '?e'),
+         atom('Habilitado', '?p', '?e')),
+        atom('Competente', '?p', '?t'))
+
+    regla_preparacion = Rule(
+        'R2',
+        'Una tarea esta preparada en una franja si su zona tiene aislamiento confirmado '
+        'y ausencia de alerta confirmada para esa misma franja.',
+        (atom('EnZona', '?t', '?z'),
+         atom('AislamientoConfirmado', '?z', '?f'),
+         atom('SinAlertaConfirmada', '?z', '?f')),
+        atom('Preparada', '?t', '?f'))
+
+    regla_autorizacion = Rule(
+        'R3',
+        'Una tarea se autoriza si esta programada en esa franja, su tecnico asignado esta '
+        'disponible y es competente para ella, y la tarea esta preparada.',
+        (atom('Programada', '?t', '?f'),
+         atom('Asignado', '?t', '?p'),
+         atom('Disponible', '?p', '?f'),
+         atom('Competente', '?p', '?t'),
+         atom('Preparada', '?t', '?f')),
+        atom('Autorizada', '?t', '?f'))
+
+    regla_bloqueo_por_alerta = Rule(
+        'R4',
+        'Una tarea programada se bloquea si su zona tiene una alerta en esa franja.',
+        (atom('Programada', '?t', '?f'),
+         atom('EnZona', '?t', '?z'),
+         atom('Alerta', '?z', '?f')),
+        atom('Bloqueada', '?t', '?f'))
+
+    regla_bloqueo_por_aislamiento = Rule(
+        'R5',
+        'Una tarea programada se bloquea si el aislamiento de su zona fallo en esa franja.',
+        (atom('Programada', '?t', '?f'),
+         atom('EnZona', '?t', '?z'),
+         atom('AislamientoFallido', '?z', '?f')),
+        atom('Bloqueada', '?t', '?f'))
+
+    return (regla_competencia, regla_preparacion, regla_autorizacion,
+            regla_bloqueo_por_alerta, regla_bloqueo_por_aislamiento)
     # FIN DEL BLOQUE DEL ESTUDIANTE
