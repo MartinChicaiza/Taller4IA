@@ -160,21 +160,18 @@ def order_domain_values(csp, variable, assignment, domains):
     - csp.compatible(variable, valor, vecino, valor_vecino) comprueba cada par
       sin modificar los dominios.
     """
-    franjas_candidatas_compatibles = [
-        franja_candidata_de_la_tarea for franja_candidata_de_la_tarea in domains[variable]
-        if csp.consistent(variable, franja_candidata_de_la_tarea, assignment)]
-    vecinos_pendientes_de_asignar = [
-        vecino_de_la_tarea for vecino_de_la_tarea in csp.neighbors[variable]
-        if vecino_de_la_tarea not in assignment]
+    franjas_candidatas = [franja_candidata_tarea
+                          for franja_candidata_tarea in domains[variable]
+                          if csp.consistent(variable, franja_candidata_tarea, assignment)]
+    vecinos_pendientes = [vecino_tarea for vecino_tarea in csp.neighbors[variable]
+                          if vecino_tarea not in assignment]
 
-    def contar_valores_descartados_en_vecinos(franja_candidata_en_analisis):
-        return sum(
-            1 for vecino_pendiente_actual in vecinos_pendientes_de_asignar
-            for franja_viable_del_vecino in domains[vecino_pendiente_actual]
-            if csp.consistent(vecino_pendiente_actual, franja_viable_del_vecino, assignment)
-            and not csp.compatible(variable, franja_candidata_en_analisis,
-                                   vecino_pendiente_actual, franja_viable_del_vecino))
+    def contar_descartes(franja_analizada):
+        return sum(1 for vecino_actual in vecinos_pendientes
+                   for franja_viable_vecino in domains[vecino_actual]
+                   if csp.consistent(vecino_actual, franja_viable_vecino, assignment)
+                   and not csp.compatible(variable, franja_analizada,
+                                          vecino_actual, franja_viable_vecino))
 
-    return sorted(franjas_candidatas_compatibles,
-                  key=contar_valores_descartados_en_vecinos)
+    return sorted(franjas_candidatas, key=contar_descartes)
     # FIN DEL BLOQUE DEL ESTUDIANTE
