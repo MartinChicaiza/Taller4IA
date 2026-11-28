@@ -127,19 +127,19 @@ def select_unassigned_variable(csp, assignment, domains):
     - csp.neighbors[x] contiene sus vecinos; csp.variables conserva el orden
       original para los desempates.
     """
-    orden_original_de_variables = {tarea_del_problema: posicion_en_el_archivo
-                                   for posicion_en_el_archivo, tarea_del_problema
+    orden_original_variables = {tarea_problema: posicion_archivo
+                                   for posicion_archivo, tarea_problema
                                    in enumerate(csp.variables)}
 
-    def calcular_clave_de_prioridad(tarea_en_evaluacion):
+    def calcular_clave_de_prioridad(tarea_evaluacion):
         valores_compatibles_restantes = sum(
-            1 for franja_candidata_de_la_tarea in domains[tarea_en_evaluacion]
-            if csp.consistent(tarea_en_evaluacion, franja_candidata_de_la_tarea, assignment))
+            1 for franja_candidata_de_la_tarea in domains[tarea_evaluacion]
+            if csp.consistent(tarea_evaluacion, franja_candidata_de_la_tarea, assignment))
         vecinos_pendientes_de_asignar = sum(
-            1 for vecino_de_la_tarea in csp.neighbors[tarea_en_evaluacion]
+            1 for vecino_de_la_tarea in csp.neighbors[tarea_evaluacion]
             if vecino_de_la_tarea not in assignment)
         return (valores_compatibles_restantes, -vecinos_pendientes_de_asignar,
-                orden_original_de_variables[tarea_en_evaluacion])
+                orden_original_variables[tarea_evaluacion])
 
     return min((tarea_sin_asignar_aun for tarea_sin_asignar_aun in csp.variables
                 if tarea_sin_asignar_aun not in assignment),
