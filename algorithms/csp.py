@@ -127,15 +127,23 @@ def select_unassigned_variable(csp, assignment, domains):
     - csp.neighbors[x] contiene sus vecinos; csp.variables conserva el orden
       original para los desempates.
     """
-    order = {x: i for i, x in enumerate(csp.variables)}
+    orden_original_de_variables = {tarea_del_problema: posicion_en_el_archivo
+                                   for posicion_en_el_archivo, tarea_del_problema
+                                   in enumerate(csp.variables)}
 
-    def key(variable):
-        remaining = sum(1 for value in domains[variable]
-                        if csp.consistent(variable, value, assignment))
-        degree = sum(1 for y in csp.neighbors[variable] if y not in assignment)
-        return (remaining, -degree, order[variable])
+    def calcular_clave_de_prioridad(tarea_en_evaluacion):
+        valores_compatibles_restantes = sum(
+            1 for franja_candidata_de_la_tarea in domains[tarea_en_evaluacion]
+            if csp.consistent(tarea_en_evaluacion, franja_candidata_de_la_tarea, assignment))
+        vecinos_pendientes_de_asignar = sum(
+            1 for vecino_de_la_tarea in csp.neighbors[tarea_en_evaluacion]
+            if vecino_de_la_tarea not in assignment)
+        return (valores_compatibles_restantes, -vecinos_pendientes_de_asignar,
+                orden_original_de_variables[tarea_en_evaluacion])
 
-    return min((x for x in csp.variables if x not in assignment), key=key)
+    return min((tarea_sin_asignar_aun for tarea_sin_asignar_aun in csp.variables
+                if tarea_sin_asignar_aun not in assignment),
+               key=calcular_clave_de_prioridad)
     # FIN DEL BLOQUE DEL ESTUDIANTE
 
 
@@ -152,14 +160,21 @@ def order_domain_values(csp, variable, assignment, domains):
     - csp.compatible(variable, valor, vecino, valor_vecino) comprueba cada par
       sin modificar los dominios.
     """
-    candidates = [value for value in domains[variable]
-                  if csp.consistent(variable, value, assignment)]
-    pending = [y for y in csp.neighbors[variable] if y not in assignment]
+    franjas_candidatas_compatibles = [
+        franja_candidata_de_la_tarea for franja_candidata_de_la_tarea in domains[variable]
+        if csp.consistent(variable, franja_candidata_de_la_tarea, assignment)]
+    vecinos_pendientes_de_asignar = [
+        vecino_de_la_tarea for vecino_de_la_tarea in csp.neighbors[variable]
+        if vecino_de_la_tarea not in assignment]
 
-    def ruled_out(value):
-        return sum(1 for y in pending for other in domains[y]
-                   if csp.consistent(y, other, assignment)
-                   and not csp.compatible(variable, value, y, other))
+    def contar_valores_descartados_en_vecinos(franja_candidata_en_analisis):
+        return sum(
+            1 for vecino_pendiente_actual in vecinos_pendientes_de_asignar
+            for franja_viable_del_vecino in domains[vecino_pendiente_actual]
+            if csp.consistent(vecino_pendiente_actual, franja_viable_del_vecino, assignment)
+            and not csp.compatible(variable, franja_candidata_en_analisis,
+                                   vecino_pendiente_actual, franja_viable_del_vecino))
 
-    return sorted(candidates, key=ruled_out)
+    return sorted(franjas_candidatas_compatibles,
+                  key=contar_valores_descartados_en_vecinos)
     # FIN DEL BLOQUE DEL ESTUDIANTE
