@@ -60,8 +60,16 @@ def backtracking_search(csp, domains=None, select_variable=None,
                 trace.restore(parent, snapshot(parent), variable)
         return result
 
-    # TODO: Add your code here
-    raise NotImplementedError
+    def expand(assignment):
+        if len(assignment) == len(csp.variables):
+            return assignment
+        variable = choose(csp, assignment, domains)
+        for value in ordered(csp, variable, assignment, domains):
+            if consistent(variable, value, assignment):
+                result = search({**assignment, variable: value})
+                if result is not None:
+                    return result
+        return None
     # FIN DEL BLOQUE DEL ESTUDIANTE
 
     return search({})
@@ -78,16 +86,12 @@ def revise(csp, x, y, domains):
       entre ese par de tareas, respetando la dirección de las precedencias.
     - Si elimina elementos mientras recorre una lista, itere sobre una copia.
     """
-    def expand(assignment):
-            if len(assignment) == len(csp.variables):
-                return assignment
-            variable = choose(csp, assignment, domains)
-            for value in ordered(csp, variable, assignment, domains):
-                if consistent(variable, value, assignment):
-                    result = search({**assignment, variable: value})
-                    if result is not None:
-                        return result
-            return None
+    changed = False
+    for value_x in list(domains[x]):
+        if not any(csp.compatible(x, value_x, y, value_y) for value_y in domains[y]):
+            domains[x].remove(value_x)
+            changed = True
+    return changed
     # FIN DEL BLOQUE DEL ESTUDIANTE
 
 
@@ -101,8 +105,16 @@ def ac3(csp, domains):
       csp.neighbors[x] contiene los vecinos de x.
     - revise(csp, x, y, domains) retorna si modificó domains[x].
     """
-    # TODO: Add your code here
-    raise NotImplementedError
+    queue = deque((x, y) for x in csp.variables for y in csp.neighbors[x])
+    while queue:
+        x, y = queue.popleft()
+        if revise(csp, x, y, domains):
+            if not domains[x]:
+                return False
+            for z in csp.neighbors[x]:
+                if z != y:
+                    queue.append((z, x))
+    return True
     # FIN DEL BLOQUE DEL ESTUDIANTE
 
 
